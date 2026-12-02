@@ -23,7 +23,7 @@ npm test
 node tools/check-public-content.mjs
 ```
 
-These imports work from the cloned repository root. To use the module in another project, install a pinned Git tag (v1.3.0) or copy the module while retaining the MIT license. This documentation does not claim an npm registry release.
+These imports work from the cloned repository root. To use the module in another project, install a pinned Git tag (v1.4.0) or copy the module while retaining the MIT license. This documentation does not claim an npm registry release.
 
 ```js
 import { avisar, confirmar, perguntar } from './src/index.js';
@@ -34,13 +34,13 @@ const name = await perguntar({ titulo: 'Name', texto: 'Enter a name', valor: '',
 
 ## API
 
-`avisar(texto, opcoes)` → Promise<void>; `confirmar(texto | opcoes)` → Promise<boolean> (or the `aoFechar` value when dismissed; `aoFechar` defaults to `false`); `perguntar(texto | opcoes)` → Promise<string | null>; `CSS`.
+`avisar(texto, opcoes)` → Promise<void>; `confirmar(texto | opcoes)` → Promise<boolean> (or the `aoFechar` value when dismissed; `aoFechar` defaults to `false`); `perguntar(texto | opcoes)` → Promise<string | null> (with `opcoes`, the chosen `valor`); `CSS`.
 
 Public function and option names remain in Portuguese for compatibility.
 
 ## Behavior and limits
 
-Options: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `nonce`, `injetarCSS`, `aoFechar` (confirmar only). Requires a modern browser with dialog.showModal. SSR imports work, but interaction without a DOM rejects. Dialogs are queued. Escape/X cancel, Enter submits the form, and native modal behavior traps Tab focus. Minimizing preserves input and releases the page until restored; the Promise stays pending. Text uses textContent. For strict CSP, provide a nonce or external CSS with `injetarCSS: false` (CSS is exported). Customize labels for English. See `examples/index.html`.
+Options: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `opcoes` and `autocomplete` (perguntar only), `nonce`, `injetarCSS`, `aoFechar` (confirmar only). Requires a modern browser with dialog.showModal. SSR imports work, but interaction without a DOM rejects. Dialogs are queued. Escape/X cancel, Enter submits the form, and native modal behavior traps Tab focus. Minimizing preserves input and releases the page until restored; the Promise stays pending. Text uses textContent. For strict CSP, provide a nonce or external CSS with `injetarCSS: false` (CSS is exported). Customize labels for English. See `examples/index.html`.
 
 ## Maintenance
 
@@ -54,6 +54,21 @@ Native modal, queue, accessible names, themes and input-preserving minimize/rest
 
 MIT © Rodrigo Rodrigues
 
+
+## Practical use — 1.4.0
+
+`perguntar` accepts `opcoes` to show a select instead of the text field. Each option is a string, a number or `{ valor, rotulo }`; the answer is the original `valor` of the chosen option (any type), and `valor` picks the initial option by strict equality (without it, the first one). `autocomplete` sets the HTML attribute on the field or the select, so the browser can suggest what it already knows:
+
+```js
+const unidade = await perguntar({
+  titulo: 'Site',
+  opcoes: [{ valor: 10, rotulo: 'Headquarters' }, { valor: 20, rotulo: 'Site 2' }],
+  valor: 20,
+});
+const email = await perguntar({ texto: 'E-mail for the receipt', autocomplete: 'email' });
+```
+
+Cancel, `Esc`, X and `AbortSignal` still return `null`, and Enter on the select submits the choice, as in the field. An empty list, an option without `valor` (or with `null`/`undefined`), a compound value without `rotulo` or an `autocomplete` outside the token format (letters, digits and hyphens separated by one space) rejects with `TypeError`. Without the two options, `perguntar` works as before.
 
 ## Practical use — 1.3.0
 

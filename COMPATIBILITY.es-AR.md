@@ -18,6 +18,10 @@ Los paquetes opcionales pertenecen a adaptadores, no al núcleo obligatorio. Ver
 
 [README](README.es-AR.md)
 
+## Selector y autocomplete en perguntar (1.4.0, 2026-12-02)
+
+Opciones nuevas y opcionales, sin migración. Una propiedad `opcoes` pasada a `perguntar` antes se ignoraba; ahora muestra el selector o rechaza con `TypeError`. Si usás CSS externo con `injetarCSS: false`, incluí la regla `.avisar-caixa input,.avisar-caixa select` de la constante `CSS` para que el selector se vea como el campo.
+
 ## Indicadores condicionales
 
 Los badges usan SVG locales generados desde la API oficial de GitHub. Stars
