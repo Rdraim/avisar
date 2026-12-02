@@ -23,7 +23,7 @@ npm test
 node tools/check-public-content.mjs
 ```
 
-Las importaciones del ejemplo funcionan desde la raíz del repositorio clonado. Para usar el módulo en otro proyecto, fijá una revisión Git (tag v1.3.0) o copiá el módulo conservando la licencia MIT. Esta documentación no afirma que exista una publicación en el registro npm.
+Las importaciones del ejemplo funcionan desde la raíz del repositorio clonado. Para usar el módulo en otro proyecto, fijá una revisión Git (tag v1.4.0) o copiá el módulo conservando la licencia MIT. Esta documentación no afirma que exista una publicación en el registro npm.
 
 ```js
 import { avisar, confirmar, perguntar } from './src/index.js';
@@ -34,17 +34,32 @@ const name = await perguntar({ titulo: 'Nombre', texto: 'Ingresá un nombre', va
 
 ## API
 
-`avisar(texto, opcoes)` → Promise<void>; `confirmar(texto | opcoes)` → Promise<boolean> (o el valor de `aoFechar` al cerrar; `aoFechar` vale `false` por defecto); `perguntar(texto | opcoes)` → Promise<string | null>; `CSS`.
+`avisar(texto, opcoes)` → Promise<void>; `confirmar(texto | opcoes)` → Promise<boolean> (o el valor de `aoFechar` al cerrar; `aoFechar` vale `false` por defecto); `perguntar(texto | opcoes)` → Promise<string | null> (con `opcoes`, el `valor` elegido); `CSS`.
 
 Los nombres públicos de funciones y opciones se mantienen en portugués por compatibilidad.
 
 ## Comportamiento y límites
 
-Opciones: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `nonce`, `injetarCSS`, `aoFechar` (solo en `confirmar`). Requiere un navegador moderno con `dialog.showModal`. Se puede importar en SSR, pero interactuar sin DOM rechaza la Promise. Escape/X cancelan, Enter envía el formulario y el modal nativo mantiene el foco de Tab. Minimizar conserva el texto y libera la página hasta restaurar; la Promise sigue pendiente. Usa `textContent`. Con CSP estricta, usá un nonce o CSS externo con `injetarCSS: false`; se exporta `CSS`. Personalizá las etiquetas para tu idioma. Demo: `examples/index.html`.
+Opciones: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `opcoes` y `autocomplete` (solo en perguntar), `nonce`, `injetarCSS`, `aoFechar` (solo en `confirmar`). Requiere un navegador moderno con `dialog.showModal`. Se puede importar en SSR, pero interactuar sin DOM rechaza la Promise. Escape/X cancelan, Enter envía el formulario y el modal nativo mantiene el foco de Tab. Minimizar conserva el texto y libera la página hasta restaurar; la Promise sigue pendiente. Usa `textContent`. Con CSP estricta, usá un nonce o CSS externo con `injetarCSS: false`; se exporta `CSS`. Personalizá las etiquetas para tu idioma. Demo: `examples/index.html`.
 
 ## Seguridad y compatibilidad
 
 Modal nativo, cola, nombres accesibles, temas y minimizar/restaurar conservando los campos.
+
+## Uso práctico — 1.4.0
+
+`perguntar` acepta `opcoes` para mostrar un selector en lugar del campo de texto. Cada opción es texto, número o `{ valor, rotulo }`; la respuesta es el `valor` original de la opción elegida (de cualquier tipo), y `valor` marca la opción inicial por igualdad estricta (sin él, la primera). `autocomplete` graba el atributo de HTML en el campo o en el selector, para que el navegador sugiera lo que ya conoce:
+
+```js
+const unidade = await perguntar({
+  titulo: 'Sede',
+  opcoes: [{ valor: 10, rotulo: 'Sede central' }, { valor: 20, rotulo: 'Sede 2' }],
+  valor: 20,
+});
+const email = await perguntar({ texto: 'E-mail para el recibo', autocomplete: 'email' });
+```
+
+Cancelar, `Esc`, X y `AbortSignal` siguen devolviendo `null`, y Enter en el selector envía la elección, como en el campo. Una lista vacía, una opción sin `valor` (o con `null`/`undefined`), un valor compuesto sin `rotulo` o un `autocomplete` fuera del formato de tokens (letras, números y guiones separados por un espacio) rechazan con `TypeError`. Sin las dos opciones, `perguntar` funciona como antes.
 
 ## Uso práctico — 1.3.0
 

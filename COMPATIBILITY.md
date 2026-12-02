@@ -18,6 +18,10 @@ Pacotes opcionais são adaptadores, não dependências obrigatórias. Verifique 
 
 [README](README.md)
 
+## Seletor e autocomplete no perguntar (1.4.0, 2026-12-02)
+
+Opções novas e opcionais, sem migração. Uma propriedade `opcoes` passada ao `perguntar` antes era ignorada; agora mostra o seletor ou rejeita com `TypeError`. Quem usa CSS externo com `injetarCSS: false` deve incluir a regra `.avisar-caixa input,.avisar-caixa select` da constante `CSS` para o seletor ter a aparência do campo.
+
 ## Indicadores condicionais
 
 O README usa SVGs locais gerados a partir da API oficial do GitHub. Stars e

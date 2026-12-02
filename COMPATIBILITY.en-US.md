@@ -18,6 +18,10 @@ Optional packages belong in adapters, not mandatory core dependencies. Verify th
 
 [README](README.en-US.md)
 
+## Select and autocomplete in perguntar (1.4.0, 2026-12-02)
+
+New, optional options with no migration. An `opcoes` property passed to `perguntar` used to be ignored; it now shows the select or rejects with `TypeError`. If you use external CSS with `injetarCSS: false`, include the `.avisar-caixa input,.avisar-caixa select` rule from the `CSS` constant so the select looks like the field.
+
 ## Conditional indicators
 
 README badges use local SVGs generated from the official GitHub API. Stars

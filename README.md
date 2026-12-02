@@ -14,9 +14,9 @@
 
 Modal nativo, fila, nomes acessíveis, temas e minimizar/restaurar sem perder campos.
 
-Opções: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `nonce`, `injetarCSS`, `aoFechar` (só em confirmar). Navegador moderno com dialog.showModal; importação em SSR permitida, interação sem DOM rejeita. Diálogos ficam em fila. Escape/X cancelam, Enter envia o formulário, Tab fica no modal nativo. Minimizar preserva campos e libera a página até restaurar; a Promise continua pendente. Textos usam textContent. Para CSP estrita, forneça nonce ou CSS externo com `injetarCSS: false` (a constante CSS é exportada). Labels podem ser personalizados para inglês. Veja `examples/index.html`.
+Opções: `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `perigo`, `tema` (auto/claro/escuro), `minimizar`, `rotuloCampo`, `opcoes` e `autocomplete` (só em perguntar), `nonce`, `injetarCSS`, `aoFechar` (só em confirmar). Navegador moderno com dialog.showModal; importação em SSR permitida, interação sem DOM rejeita. Diálogos ficam em fila. Escape/X cancelam, Enter envia o formulário, Tab fica no modal nativo. Minimizar preserva campos e libera a página até restaurar; a Promise continua pendente. Textos usam textContent. Para CSP estrita, forneça nonce ou CSS externo com `injetarCSS: false` (a constante CSS é exportada). Labels podem ser personalizados para inglês. Veja `examples/index.html`.
 
-Baixe pelo GitHub; não é necessário instalar um pacote homônimo do npm. Para consumir em outro projeto, use uma revisão Git fixada (tag v1.3.0) ou copie o módulo e preserve a licença. Os exemplos abaixo usam importação local após o clone. Node.js 22 ou superior para os testes.
+Baixe pelo GitHub; não é necessário instalar um pacote homônimo do npm. Para consumir em outro projeto, use uma revisão Git fixada (tag v1.4.0) ou copie o módulo e preserve a licença. Os exemplos abaixo usam importação local após o clone. Node.js 22 ou superior para os testes.
 
 Substituto acessível de `alert()` / `confirm()` / `prompt()` — em **vanilla JS**,
 sem dependência, framework-agnóstico. Retorna **Promise**, prende o foco no
@@ -58,7 +58,7 @@ if (await confirmar('Tem certeza?')) salvar();
 |---|---|---|
 | `avisar(texto, o?)` | `Promise<void>` | `titulo`, `confirmar` |
 | `confirmar(texto\|o)` | `Promise<boolean>` (ou o valor de `aoFechar` ao fechar) | `titulo`, `texto`, `confirmar`, `cancelar`, `perigo`, `aoFechar` (padrão `false`) |
-| `perguntar(texto\|o)` | `Promise<string\|null>` | `titulo`, `texto`, `valor`, `confirmar`, `cancelar` |
+| `perguntar(texto\|o)` | `Promise<string\|null>` (com `opcoes`, o `valor` escolhido) | `titulo`, `texto`, `valor`, `confirmar`, `cancelar`, `opcoes`, `autocomplete` |
 
 ## Acessibilidade
 
@@ -83,6 +83,21 @@ Código independente inspirado em problemas resolvidos no Nexus, projeto de Rodr
 
 [Como contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
 
+
+## Uso prático — 1.4.0
+
+`perguntar` aceita `opcoes` para mostrar um seletor no lugar do campo de texto. Cada opção é texto, número ou `{ valor, rotulo }`; a resposta é o `valor` original da opção escolhida (qualquer tipo), e `valor` marca a opção inicial por igualdade estrita (sem ela, a primeira). `autocomplete` grava o atributo do HTML no campo ou no seletor, para o navegador sugerir o que já conhece:
+
+```js
+const unidade = await perguntar({
+  titulo: 'Unidade',
+  opcoes: [{ valor: 10, rotulo: 'Sede' }, { valor: 20, rotulo: 'Unidade 2' }],
+  valor: 20,
+});
+const email = await perguntar({ texto: 'E-mail para o recibo', autocomplete: 'email' });
+```
+
+Cancelar, `Esc`, X e `AbortSignal` continuam devolvendo `null`, e Enter no seletor envia a escolha, como no campo. Lista vazia, opção sem `valor` (ou com `null`/`undefined`), valor composto sem `rotulo` ou `autocomplete` fora do formato de tokens (letras, números e hífen separados por um espaço) rejeitam com `TypeError`. Sem as duas opções, `perguntar` funciona como antes.
 
 ## Uso prático — 1.3.0
 
